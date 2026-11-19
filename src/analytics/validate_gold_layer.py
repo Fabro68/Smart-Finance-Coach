@@ -3,6 +3,13 @@ import sys
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
+sys.path.append("/opt/project/src/quality")
+
+from quality_logger import (  # noqa: E402
+    create_quality_run_id,
+    write_quality_result,
+)
+
 
 USERS_GOLD_PATH = "/opt/project/data/gold/user_financial_profile"
 MONTHLY_GOLD_PATH = "/opt/project/data/gold/user_monthly_finance"
@@ -24,9 +31,23 @@ spark = (
 )
 
 
+QUALITY_RUN_ID = create_quality_run_id()
+
+
 def print_check(name, passed, detail):
     status = "PASS" if passed else "FAIL"
     print(f"[{status}] {name}: {detail}")
+
+    # Observabilidad (Semana 21): los controles de Gold también quedan
+    # registrados, igual que los de Silver.
+    write_quality_result(
+        quality_run_id=QUALITY_RUN_ID,
+        dataset="gold",
+        check_name=name,
+        status=status,
+        observed_value=detail,
+        expected_value="PASS",
+    )
     return passed
 
 

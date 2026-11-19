@@ -1177,15 +1177,27 @@ elif page == "Monitoreo técnico":
     )
 
 
-    tab1, tab2, tab3 = (
+    tab0, tab1, tab2, tab3 = (
         st.tabs(
             [
+                "Observabilidad",
                 "Pipeline",
                 "Calidad",
                 "Auditoría",
             ]
         )
     )
+
+
+    # --------------------------------------------------------
+    # OBSERVABILIDAD (Semana 21)
+    # --------------------------------------------------------
+
+    with tab0:
+
+        from observability_page import render_observability
+
+        render_observability()
 
 
     # --------------------------------------------------------
@@ -1312,7 +1324,7 @@ elif page == "Monitoreo técnico":
 
             st.dataframe(
                 pipeline_df,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 
@@ -1388,7 +1400,7 @@ elif page == "Monitoreo técnico":
 
             st.dataframe(
                 quality_df_summary,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 
@@ -1410,7 +1422,7 @@ elif page == "Monitoreo técnico":
 
             st.dataframe(
                 audit_df,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 

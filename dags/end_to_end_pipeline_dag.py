@@ -4,6 +4,11 @@ from airflow import DAG
 from airflow.operators.bash import BashOperator
 from airflow.operators.python import PythonOperator, ShortCircuitOperator
 
+from observability import (
+    on_dag_failure,
+    on_dag_success,
+    on_task_failure,
+)
 from raw_file_state import (
     detect_changes,
     get_current_state,
@@ -15,6 +20,8 @@ DEFAULT_ARGS = {
     "owner": "airflow",
     "retries": 1,
     "retry_delay": timedelta(minutes=2),
+    # Alerta cuando una tarea falla después de agotar sus reintentos.
+    "on_failure_callback": on_task_failure,
 }
 
 
@@ -60,6 +67,9 @@ with DAG(
     schedule="*/5 * * * *",
     catchup=False,
     max_active_runs=1,
+    # Observabilidad (Semana 21): métricas de cada corrida y alertas.
+    on_success_callback=on_dag_success,
+    on_failure_callback=on_dag_failure,
     tags=[
         "smart-finance-coach",
         "end-to-end",
